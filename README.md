@@ -31,22 +31,23 @@ cargo run -- --plaintext --allow-send 127.0.0.1:9067
 
 **A difference is not always a bug.** The reference is lightwalletd at the commit named in the corpus. The protocol files do not define most error codes, so some differences are choices for server and wallet developers to settle. Where they agree on something else, the corpus should change.
 
-`BreaksWallet` comes from reading wallet source code, not from running the wallet. Each rule links to the code it models.
+`BreaksWallet` comes from reading wallet source code. The suite does not run the wallet. Each rule links to the code it models.
 
-## Results, 29 December 2026
+## Results, 30 December 2026
 
-14 read-only cases per server. Full answers: [`results/2026-12-29-public-servers.json`](results/2026-12-29-public-servers.json).
+15 read-only cases per server. Full answers: [`results/2026-12-30-public-servers.json`](results/2026-12-30-public-servers.json).
 
 | Server | Software | Match | Differs | Breaks wallet |
 |---|---|---|---|---|
-| zec.rocks | lightwalletd 0.7.0 | 14 | 0 | 0 |
-| zec-node.cakewallet.com | lightwalletd 0.7.0 | 14 | 0 | 0 |
-| lwd.zfnd.org | Zinder 1.0.0-beta.1 | 12 | 0 | 2 |
-| testnet.lwd.zfnd.org | Zinder 1.0.0-beta.1 | 12 | 0 | 2 |
-| na.fastz.cash, eu.fastz.cash | ztreamer 0.4.5 | 8 | 4 | 2 |
-| lightwalletd.mainnet.cipherscan.app | ztreamer 0.4.4 | 8 | 4 | 2 |
-| shield.fastz.cash | ztreamer 0.4.5 | 10 | 4 | 0 |
+| zec.rocks | lightwalletd 0.7.0 | 15 | 0 | 0 |
+| zec-node.cakewallet.com | lightwalletd 0.7.0 | 15 | 0 | 0 |
+| lwd.zfnd.org | Zinder 1.0.0-beta.1 | 12 | 0 | 3 |
+| testnet.lwd.zfnd.org | Zinder 1.0.0-beta.1 | 12 | 0 | 3 |
+| na.fastz.cash, eu.fastz.cash | ztreamer 0.4.5 | 8 | 4 | 3 |
+| lightwalletd.mainnet.cipherscan.app | ztreamer 0.4.4 | 8 | 4 | 3 |
+| shield.fastz.cash | ztreamer 0.4.5 | 10 | 4 | 1 |
 
+- **Block range that crosses the tip:** lightwalletd sends the blocks it has, then returns `OUT_OF_RANGE`. Zinder and ztreamer refuse the whole request. The Swift SDK makes this request near the tip, so its sync cannot finish on those servers. [Zkignal](https://forum.zcashcommunity.com/t/re-proposal-lightwalletd-end-of-support-on-nu9/60670) found this on an iPhone, traced it to the SDK and suggested the case.
 - **Unknown transaction:** all servers return `NOT_FOUND`, but Zinder and three ztreamer servers use text that the Swift SDK's Tor path does not recognise.
 - **No block given:** ztreamer returns block 0. lightwalletd and Zinder return `INVALID_ARGUMENT`. Height 0 and "no height" look the same on the wire, so this needs an agreed answer.
 - **Tree state above the tip:** ztreamer returns `OUT_OF_RANGE`; lightwalletd and Zinder return `INVALID_ARGUMENT`.

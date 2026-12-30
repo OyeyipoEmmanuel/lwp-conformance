@@ -42,7 +42,11 @@ pub struct WalletRule {
     pub client: String,
     pub source: String,
     pub reads: String,
+    #[serde(default)]
     pub message_contains_any: Vec<String>,
+    /// The wallet needs at least `expect.min_items` stream items.
+    #[serde(default)]
+    pub needs_min_items: bool,
     pub if_not_met: String,
 }
 
@@ -66,6 +70,9 @@ pub struct Expect {
     pub code: String,
     /// Exact number of stream items expected before the status.
     pub items: Option<usize>,
+    /// Fewest stream items expected before the status, for cases where the
+    /// chain can grow while we ask.
+    pub min_items: Option<usize>,
     /// SendTransaction must answer with a non-zero `errorCode`.
     #[serde(default)]
     pub send_refused: bool,
@@ -182,6 +189,9 @@ pub fn load_corpus(json: &str) -> Result<Corpus, String> {
         {
             return Err(format!("{}: unknown wallet rule {r}", case.id));
         }
+        if case.expect.min_items.is_some_and(|n| n > MAX_ITEMS) {
+            return Err(format!("{}: min_items is above {MAX_ITEMS}", case.id));
+        }
         if matches!(case.request, Request::SendTransaction { .. }) != case.writes {
             return Err(format!(
                 "{}: `writes` must be set exactly for SendTransaction",
@@ -226,6 +236,10 @@ pub fn judge(case: &Case, rules: &[WalletRule], got: &Observed) -> (Verdict, Vec
             diffs.push(format!("{n} stream items, reference {want}"));
         }
     }
+    let too_few = matches!((case.expect.min_items, got.items), (Some(want), Some(n)) if n < want);
+    if let (true, Some(want), Some(n)) = (too_few, case.expect.min_items, got.items) {
+        diffs.push(format!("{n} stream items, reference at least {want}"));
+    }
     if case.expect.send_refused && !matches!(got.send_error, Some((c, _)) if c != 0) {
         diffs.push("refusal was not reported in SendResponse.errorCode".into());
     }
@@ -234,9 +248,10 @@ pub fn judge(case: &Case, rules: &[WalletRule], got: &Observed) -> (Verdict, Vec
         .iter()
         .filter(|r| got.code != "Ok" && case.wallet_rules.contains(&r.id))
         .filter(|r| {
-            !r.message_contains_any
-                .iter()
-                .any(|m| got.message.contains(m.as_str()))
+            let texts = &r.message_contains_any;
+            let unreadable =
+                !texts.is_empty() && !texts.iter().any(|m| got.message.contains(m.as_str()));
+            unreadable || (r.needs_min_items && too_few)
         })
         .map(|r| format!("{}: {}", r.client, r.if_not_met))
         .collect();

@@ -1,5 +1,5 @@
 {
-  "corpus_version": "0.1.0",
+  "corpus_version": "0.2.0",
   "protocol": { "repo": "zcash/lightwallet-protocol", "commit": "d55cc63862997b30783f5c668c4de3225c0119d9" },
   "reference": { "repo": "zcash/lightwalletd", "commit": "3ca56d4f91ba5d6f8394ccfc8161144f095ed29f", "file": "frontend/service.go, common/common.go" },
   "wallet_rules": [
@@ -14,6 +14,14 @@
         "No such mempool or blockchain transaction. Use gettransaction for wallet transactions."
       ],
       "if_not_met": "an unknown transaction is reported as a fetch error instead of 'not recognized'"
+    },
+    {
+      "id": "swift-sdk.sync-past-tip",
+      "client": "ZODL Swift wallet SDK, block download",
+      "source": "https://github.com/zodl-inc/zodl-swift-wallet-sdk/blob/0571cb4e435fcb107541a59f71688268134e8a75/Sources/ZODLSwiftWalletSDK/Block/Download/BlockDownloader.swift#L140",
+      "reads": "blocks up to its target, from a request that can end above the tip",
+      "needs_min_items": true,
+      "if_not_met": "sync cannot reach the tip"
     }
   ],
   "cases": [
@@ -38,6 +46,9 @@
     { "id": "range.above-tip", "title": "Block range entirely above the tip",
       "request": { "method": "GetBlockRange", "start": { "tip": 1000 }, "end": { "tip": 1001 } },
       "expect": { "code": "OutOfRange", "items": 0 } },
+    { "id": "range.across-tip", "title": "Block range that starts below the tip and ends above it",
+      "request": { "method": "GetBlockRange", "start": { "tip": -5 }, "end": { "tip": 300 } },
+      "expect": { "code": "OutOfRange", "min_items": 6 }, "wallet_rules": ["swift-sdk.sync-past-tip"] },
     { "id": "range.no-end", "title": "Block range with no end",
       "request": { "method": "GetBlockRange", "start": { "tip": -10 } },
       "expect": { "code": "InvalidArgument", "items": 0 } },

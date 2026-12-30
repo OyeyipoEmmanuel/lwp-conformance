@@ -14,6 +14,7 @@ enum Fault {
     WrongCode,
     SendAsStatus,
     Busy,
+    RefuseRangeAcrossTip,
 }
 
 struct Server(Fault);
@@ -61,11 +62,24 @@ impl CompactTxStreamer for Server {
         r: Request<rpc::BlockRange>,
     ) -> R<BoxStream<rpc::CompactBlock>> {
         let r = r.into_inner();
-        Err(if r.end.is_none() {
-            Status::invalid_argument("no end")
-        } else {
-            Status::out_of_range("above tip")
-        })
+        let (Some(start), Some(end)) = (r.start, r.end) else {
+            return Err(Status::invalid_argument("no end"));
+        };
+        if start.height > TIP || self.0 == Fault::RefuseRangeAcrossTip {
+            return Err(Status::out_of_range("above tip"));
+        }
+        let blocks = (start.height..=end.height).map(|h| {
+            if h > TIP {
+                return Err(Status::out_of_range("above tip"));
+            }
+            Ok(rpc::CompactBlock {
+                height: h,
+                ..Default::default()
+            })
+        });
+        Ok(Response::new(Box::pin(tokio_stream::iter(
+            blocks.collect::<Vec<_>>(),
+        ))))
     }
     async fn get_tree_state(&self, _: Request<rpc::BlockId>) -> R<rpc::TreeState> {
         Err(Status::invalid_argument("bad block"))
@@ -167,6 +181,14 @@ async fn refusal_sent_as_grpc_status_is_a_difference() {
     assert_eq!(
         not_matching(&check(Fault::SendAsStatus, true).await),
         vec![("send.garbage", Verdict::Differs)]
+    );
+}
+
+#[tokio::test]
+async fn refusing_a_range_across_the_tip_breaks_a_wallet() {
+    assert_eq!(
+        not_matching(&check(Fault::RefuseRangeAcrossTip, true).await),
+        vec![("range.across-tip", Verdict::BreaksWallet)]
     );
 }
 
