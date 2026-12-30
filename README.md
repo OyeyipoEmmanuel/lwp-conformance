@@ -47,7 +47,7 @@ cargo run -- --plaintext --allow-send 127.0.0.1:9067
 | lightwalletd.mainnet.cipherscan.app | ztreamer 0.4.4 | 8 | 4 | 3 |
 | shield.fastz.cash | ztreamer 0.4.5 | 10 | 4 | 1 |
 
-- **Block range that crosses the tip:** lightwalletd sends the blocks it has, then returns `OUT_OF_RANGE`. Zinder and ztreamer refuse the whole request. The Swift SDK makes this request near the tip, so its sync cannot finish on those servers. [Zkignal](https://forum.zcashcommunity.com/t/re-proposal-lightwalletd-end-of-support-on-nu9/60670) found this on an iPhone, traced it to the SDK and suggested the case.
+- **Block range that crosses the tip:** lightwalletd sends the blocks it has, then returns `OUT_OF_RANGE`. Zinder and ztreamer refuse the whole request. The Swift SDK's `SDKSynchronizer` makes this request near the tip, so its sync cannot finish on those servers. Its newer `SlipstreamSynchronizer` does not use this code. [Zkignal](https://forum.zcashcommunity.com/t/re-proposal-lightwalletd-end-of-support-on-nu9/60670) found this on an iPhone, traced it to the SDK and suggested the case.
 - **Unknown transaction:** all servers return `NOT_FOUND`, but Zinder and three ztreamer servers use text that the Swift SDK's Tor path does not recognise.
 - **No block given:** ztreamer returns block 0. lightwalletd and Zinder return `INVALID_ARGUMENT`. Height 0 and "no height" look the same on the wire, so this needs an agreed answer.
 - **Tree state above the tip:** ztreamer returns `OUT_OF_RANGE`; lightwalletd and Zinder return `INVALID_ARGUMENT`.
