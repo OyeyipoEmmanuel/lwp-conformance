@@ -35,7 +35,10 @@ fn refuse(data: &[u8], ignore_trailing: bool) -> (i32, &'static str) {
     if data.len() < 20 {
         (-22, "io error: failed to fill whole buffer")
     } else if word(0) == 0x8000_0004 {
-        (-25, "version 4 not supported by the network upgrade Nu8")
+        (
+            -25,
+            "transaction version 4 not supported by the network upgrade Nu8",
+        )
     } else if data.len() < LEN {
         (-22, "io error: failed to fill whole buffer")
     } else if data.len() > LEN && !ignore_trailing {
@@ -43,7 +46,10 @@ fn refuse(data: &[u8], ignore_trailing: bool) -> (i32, &'static str) {
     } else if word(8) != BRANCH {
         (-25, "transaction uses an incorrect consensus branch id")
     } else if word(16) != 0 && u64::from(word(16)) <= TIP {
-        (-25, "Height(5001) greater than its expiry Height(1)")
+        (
+            -25,
+            "transaction must not be mined at a block Height(5001) greater than its expiry Height(1)",
+        )
     } else {
         (-25, "could not find transparent input UTXO")
     }
@@ -271,18 +277,18 @@ async fn wrong_code_is_a_difference() {
 
 #[tokio::test]
 async fn refusal_sent_as_grpc_status_is_a_difference() {
-    let mut want = [
-        "send.garbage",
-        "send.old-version",
-        "send.wrong-branch",
-        "send.expired",
-        "send.truncated",
-        "send.trailing-byte",
-    ]
-    .map(|id| (id, Verdict::Differs))
-    .to_vec();
-    // This server refuses the first send too, so there is nothing to repeat.
-    want.push(("send.twice", Verdict::Skipped));
+    // "bad transaction data" gives no reason, so a wallet rule that reads the
+    // refusal cannot tell the user what went wrong.
+    let want = vec![
+        ("send.garbage", Verdict::Differs),
+        ("send.old-version", Verdict::BreaksWallet),
+        ("send.wrong-branch", Verdict::BreaksWallet),
+        ("send.expired", Verdict::BreaksWallet),
+        ("send.truncated", Verdict::Differs),
+        ("send.trailing-byte", Verdict::Differs),
+        // This server refuses the first send too, so there is nothing to repeat.
+        ("send.twice", Verdict::Skipped),
+    ];
     assert_eq!(not_matching(&check(Fault::SendAsStatus, true).await), want);
 }
 
@@ -307,18 +313,18 @@ async fn dropping_a_trailing_byte_is_a_difference() {
 
 #[tokio::test]
 async fn refusal_for_another_reason_does_not_count_as_a_match() {
+    // Where a wallet rule reads the refusal, the missing reason also leaves
+    // the user without advice.
     assert_eq!(
         not_matching(&check(Fault::OtherReason, true).await),
-        [
-            "send.garbage",
-            "send.old-version",
-            "send.wrong-branch",
-            "send.expired",
-            "send.truncated",
-            "send.trailing-byte"
+        vec![
+            ("send.garbage", Verdict::Inconclusive),
+            ("send.old-version", Verdict::BreaksWallet),
+            ("send.wrong-branch", Verdict::BreaksWallet),
+            ("send.expired", Verdict::BreaksWallet),
+            ("send.truncated", Verdict::Inconclusive),
+            ("send.trailing-byte", Verdict::Inconclusive)
         ]
-        .map(|id| (id, Verdict::Inconclusive))
-        .to_vec()
     );
 }
 
