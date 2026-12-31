@@ -386,7 +386,7 @@
         "reasons": [],
         "observed": {
           "code": "InvalidArgument",
-          "message": "transparent address network does not match server network",
+          "message": "range is required",
           "items": 0
         }
       },
@@ -655,7 +655,7 @@
         "reasons": [],
         "observed": {
           "code": "InvalidArgument",
-          "message": "not a valid legacy or post-quantum transparent address",
+          "message": "block range is required",
           "items": 0
         }
       },
@@ -749,14 +749,15 @@
         "id": "send.trailing-byte",
         "verdict": "differs",
         "reasons": [
-          "errorCode -1, reference -22"
+          "errorCode -25, reference -22",
+          "refusal does not give the expected reason: failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
         ],
         "observed": {
           "code": "Ok",
           "message": "",
           "send_error": [
-            -1,
-            "the transaction will be rejected from the mempool until the next chain tip block: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
           ]
         }
       },
@@ -1000,7 +1001,7 @@
         ],
         "observed": {
           "code": "Internal",
-          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: rejected by validator: failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: rejected by validator: failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction must not be mined at a block Height(132) greater than its expiry Height(1), failing transaction transaction::Hash(\"705b5e1343aae0e4601416319420e2bff4b026cc55793253a94be06d1a0c2f95\")"
         }
       },
       {

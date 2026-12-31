@@ -1,8 +1,8 @@
 //! Runs the real client against an in-process server with switchable faults.
 use lwp_conformance::{
-    load_corpus, rpc,
+    judge, load_corpus, rpc,
     rpc::compact_tx_streamer_server::{CompactTxStreamer, CompactTxStreamerServer},
-    run, Report, Verdict, CORPUS,
+    run, Observed, Report, Verdict, WalletRule, CORPUS,
 };
 use std::{collections::HashSet, sync::Mutex, time::Duration};
 use tonic::{codegen::BoxStream, Request, Response, Status};
@@ -17,10 +17,37 @@ enum Fault {
     RefuseRangeAcrossTip,
     WrongSendCode,
     DuplicateWording,
+    IgnoresTrailingByte,
+    OtherReason,
+    SendAsInternal,
+    TestNetwork,
 }
 
 struct Server(Fault, Mutex<HashSet<Vec<u8>>>);
 const SPENDABLE: [u8; 32] = [7; 32];
+/// Not a real branch ID, so cases that hard-code one are caught.
+const BRANCH: u32 = 0x1234_5678;
+
+/// Refuse a transaction for the first problem a real node would find.
+fn refuse(data: &[u8], ignore_trailing: bool) -> (i32, &'static str) {
+    const LEN: usize = 100;
+    let word = |at: usize| u32::from_le_bytes(data[at..at + 4].try_into().unwrap());
+    if data.len() < 20 {
+        (-22, "io error: failed to fill whole buffer")
+    } else if word(0) == 0x8000_0004 {
+        (-25, "version 4 not supported by the network upgrade Nu8")
+    } else if data.len() < LEN {
+        (-22, "io error: failed to fill whole buffer")
+    } else if data.len() > LEN && !ignore_trailing {
+        (-22, "parse error: trailing bytes after transaction")
+    } else if word(8) != BRANCH {
+        (-25, "transaction uses an incorrect consensus branch id")
+    } else if word(16) != 0 && u64::from(word(16)) <= TIP {
+        (-25, "Height(5001) greater than its expiry Height(1)")
+    } else {
+        (-25, "could not find transparent input UTXO")
+    }
+}
 const TIP: u64 = 5000;
 type R<T> = Result<Response<T>, Status>;
 
@@ -29,8 +56,13 @@ impl CompactTxStreamer for Server {
     async fn get_lightd_info(&self, _: Request<rpc::Empty>) -> R<rpc::LightdInfo> {
         Ok(Response::new(rpc::LightdInfo {
             vendor: "fake".into(),
-            chain_name: "main".into(),
-            consensus_branch_id: "42e13092".into(),
+            chain_name: if self.0 == Fault::TestNetwork {
+                "test"
+            } else {
+                "main"
+            }
+            .into(),
+            consensus_branch_id: format!("{BRANCH:08x}"),
             ..Default::default()
         }))
     }
@@ -90,8 +122,18 @@ impl CompactTxStreamer for Server {
     }
     async fn get_taddress_transactions(
         &self,
-        _: Request<rpc::TransparentAddressBlockFilter>,
+        r: Request<rpc::TransparentAddressBlockFilter>,
     ) -> R<BoxStream<rpc::RawTransaction>> {
+        let r = r.into_inner();
+        let ours = if self.0 == Fault::TestNetwork {
+            "t2"
+        } else {
+            "t1"
+        };
+        if r.range.is_none() && !r.address.starts_with(ours) {
+            // Not the answer this case is about, so make it visible.
+            return Err(Status::internal("address is for another network"));
+        }
         Err(Status::invalid_argument("bad request"))
     }
     async fn get_mempool_tx(
@@ -125,10 +167,16 @@ impl CompactTxStreamer for Server {
                 (false, Fault::DuplicateWording) => (-1, "duplicate"),
                 (false, _) => (-1, "transaction already in mempool"),
             }
-        } else if self.0 == Fault::WrongSendCode {
-            (-1, "refused")
         } else {
-            (-22, "TX decode failed")
+            let (code, text) = refuse(&data, self.0 == Fault::IgnoresTrailingByte);
+            match self.0 {
+                Fault::WrongSendCode => (-1, text),
+                Fault::OtherReason => (code, "mempool is full"),
+                Fault::SendAsInternal => {
+                    return Err(Status::internal(format!("RPC error: {text}")))
+                }
+                _ => (code, text),
+            }
         };
         Ok(Response::new(rpc::SendResponse {
             error_code: code,
@@ -171,6 +219,12 @@ fn not_matching(r: &Report) -> Vec<(&str, Verdict)> {
 #[tokio::test]
 async fn reference_behaviour_matches_every_case() {
     assert_eq!(not_matching(&check(Fault::None, true).await), vec![]);
+}
+
+#[tokio::test]
+async fn test_networks_get_a_valid_address() {
+    let r = check(Fault::TestNetwork, true).await;
+    assert_eq!(not_matching(&r), vec![]);
 }
 
 #[tokio::test]
@@ -240,6 +294,99 @@ async fn malformed_transaction_needs_the_decode_error_code() {
             .map(|id| (id, Verdict::Differs))
             .to_vec()
     );
+}
+
+#[tokio::test]
+async fn dropping_a_trailing_byte_is_a_difference() {
+    let r = check(Fault::IgnoresTrailingByte, true).await;
+    assert_eq!(
+        not_matching(&r),
+        vec![("send.trailing-byte", Verdict::Differs)]
+    );
+}
+
+#[tokio::test]
+async fn refusal_for_another_reason_does_not_count_as_a_match() {
+    assert_eq!(
+        not_matching(&check(Fault::OtherReason, true).await),
+        [
+            "send.garbage",
+            "send.old-version",
+            "send.wrong-branch",
+            "send.expired",
+            "send.truncated",
+            "send.trailing-byte"
+        ]
+        .map(|id| (id, Verdict::Inconclusive))
+        .to_vec()
+    );
+}
+
+#[tokio::test]
+async fn refusal_reason_is_read_from_a_failed_call_too() {
+    let r = check(Fault::SendAsInternal, true).await;
+    let expired = r.results.iter().find(|x| x.id == "send.expired").unwrap();
+    assert_eq!(expired.verdict, Verdict::Differs);
+    // The expected reason is there, so only the wrong status and field remain.
+    assert_eq!(expired.reasons.len(), 2, "{:?}", expired.reasons);
+}
+
+/// A wallet that finds a phrase in the refusal, whichever field carries it.
+#[test]
+fn wallet_rule_reads_refusal_text_from_both_fields() {
+    let mut case = load_corpus(CORPUS)
+        .unwrap()
+        .cases
+        .into_iter()
+        .find(|c| c.id == "send.expired")
+        .unwrap();
+    case.wallet_rules = vec!["test".into()];
+    let rule = |ignore_case| WalletRule {
+        id: "test".into(),
+        client: "test wallet".into(),
+        source: String::new(),
+        reads: String::new(),
+        message_contains_any: vec!["GREATER than its expiry".into()],
+        ignore_case,
+        needs_min_items: false,
+        if_not_met: "no advice for the user".into(),
+    };
+    let refusal = |text: &str| Observed {
+        code: "Ok".into(),
+        message: String::new(),
+        items: None,
+        send_error: Some((-25, text.into())),
+        height: None,
+    };
+    let failed_call = |text: &str| Observed {
+        code: "Internal".into(),
+        message: format!("backing node: {text}"),
+        send_error: None,
+        ..refusal("")
+    };
+    let verdict = |ignore_case, got: &Observed| judge(&case, &[rule(ignore_case)], got).0;
+    let text = "greater than its expiry Height(1)";
+
+    assert_eq!(verdict(true, &refusal(text)), Verdict::Match);
+    assert_eq!(verdict(false, &refusal(text)), Verdict::BreaksWallet);
+    assert_eq!(verdict(true, &refusal("too old")), Verdict::BreaksWallet);
+    // The wallet can read this one, but the server used the wrong field.
+    assert_eq!(verdict(true, &failed_call(text)), Verdict::Differs);
+    assert_eq!(
+        verdict(true, &failed_call("too old")),
+        Verdict::BreaksWallet
+    );
+}
+
+#[test]
+fn server_branch_id_needs_a_v5_transaction() {
+    let bad = CORPUS.replacen(
+        "\"data\": \"050000800a27a7269230e142",
+        "\"data\": \"04000080",
+        1,
+    );
+    assert_ne!(bad, CORPUS);
+    assert!(load_corpus(&bad).unwrap_err().contains("send.expired"));
 }
 
 #[tokio::test]

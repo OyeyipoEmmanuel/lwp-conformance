@@ -43,7 +43,12 @@ pub struct WalletRule {
     pub source: String,
     pub reads: String,
     #[serde(default)]
+    /// The wallet looks for one of these in the error text. For a refused
+    /// transaction that is `SendResponse.errorMessage`, or the status message
+    /// when the call itself fails.
     pub message_contains_any: Vec<String>,
+    #[serde(default)]
+    pub ignore_case: bool,
     /// The wallet needs at least `expect.min_items` stream items.
     #[serde(default)]
     pub needs_min_items: bool,
@@ -78,8 +83,12 @@ pub struct Expect {
     pub send_refused: bool,
     /// The `errorCode` the reference returns with a Zebra node behind it.
     pub send_code: Option<i32>,
-    /// Text that the refusal must contain.
+    /// Text that the refusal must contain, because wallets depend on it.
     pub send_message: Option<String>,
+    /// Texts that show the node refused for the reason this case is about. If
+    /// the refusal has none of them, the case did not test what it claims.
+    #[serde(default)]
+    pub send_reason: Vec<String>,
 }
 
 /// A block height, fixed or relative to the server's own tip.
@@ -118,6 +127,8 @@ pub enum Request {
     },
     GetTaddressTransactions {
         address: String,
+        /// Address to use on test networks, where a Mainnet one is invalid.
+        test_address: Option<String>,
         start: Option<Height>,
         end: Option<Height>,
     },
@@ -126,6 +137,10 @@ pub enum Request {
     },
     SendTransaction {
         data: String,
+        /// Replace the branch ID in this v5 transaction with the server's own,
+        /// so the node does not refuse it for the branch.
+        #[serde(default)]
+        server_branch_id: bool,
     },
     /// Spend a mature output of a P2SH address whose script is `OP_TRUE`, then
     /// send the same bytes again. Only a test network has such outputs.
@@ -205,6 +220,18 @@ pub fn load_corpus(json: &str) -> Result<Corpus, String> {
             case.request,
             Request::SendTransaction { .. } | Request::SendTwice { .. }
         );
+        if let Request::SendTransaction {
+            data,
+            server_branch_id: true,
+        } = &case.request
+        {
+            if !data.starts_with(V5_HEADER) || data.len() < 24 {
+                return Err(format!(
+                    "{}: `server_branch_id` needs a v5 transaction",
+                    case.id
+                ));
+            }
+        }
         if sends != case.writes {
             return Err(format!(
                 "{}: `writes` must be set exactly for cases that send",
@@ -215,10 +242,22 @@ pub fn load_corpus(json: &str) -> Result<Corpus, String> {
     Ok(c)
 }
 
+/// Version and version group ID of a v5 transaction. The branch ID follows.
+const V5_HEADER: &str = "050000800a27a726";
+
 fn code_from_name(name: &str) -> Option<Code> {
     (0..=16)
         .map(Code::from_i32)
         .find(|c| format!("{c:?}") == name)
+}
+
+/// The error text a wallet would see, or `None` if the call succeeded.
+fn error_text(got: &Observed) -> Option<&str> {
+    match &got.send_error {
+        Some((c, m)) if *c != 0 => Some(m),
+        _ if got.code != "Ok" => Some(&got.message),
+        _ => None,
+    }
 }
 
 /// Compare an answer with the corpus. Pure, so it can be tested without a server.
@@ -261,29 +300,42 @@ pub fn judge(case: &Case, rules: &[WalletRule], got: &Observed) -> (Verdict, Vec
             diffs.push(format!("errorCode {c}, reference {want}"));
         }
     }
-    if let (Some(want), Some((c, m))) = (&case.expect.send_message, &got.send_error) {
-        if *c != 0 && !m.contains(want.as_str()) {
+    let text = error_text(got);
+    if let (Some(want), Some(m)) = (&case.expect.send_message, text) {
+        if !m.contains(want.as_str()) {
             diffs.push(format!("refusal does not contain \"{want}\": {m}"));
         }
     }
     // A successful reply has no error text for a wallet to misread.
     let broken: Vec<String> = rules
         .iter()
-        .filter(|r| got.code != "Ok" && case.wallet_rules.contains(&r.id))
+        .filter(|r| case.wallet_rules.contains(&r.id))
         .filter(|r| {
+            let Some(text) = text else { return false };
             let texts = &r.message_contains_any;
-            let unreadable =
-                !texts.is_empty() && !texts.iter().any(|m| got.message.contains(m.as_str()));
+            let found = texts.iter().any(|want| match r.ignore_case {
+                true => text.to_lowercase().contains(&want.to_lowercase()),
+                false => text.contains(want.as_str()),
+            });
+            let unreadable = !texts.is_empty() && !found;
             unreadable || (r.needs_min_items && too_few)
         })
         .map(|r| format!("{}: {}", r.client, r.if_not_met))
         .collect();
-    let verdict = match (diffs.is_empty(), broken.is_empty()) {
-        (_, false) => Verdict::BreaksWallet,
-        (false, true) => Verdict::Differs,
-        (true, true) => Verdict::Match,
+    // Without the expected reason, the server may have reworded it, or the
+    // node may have refused for something this case is not about.
+    let reasons = &case.expect.send_reason;
+    let other_reason = text
+        .filter(|t| !reasons.is_empty() && !reasons.iter().any(|r| t.contains(r.as_str())))
+        .map(|t| format!("refusal does not give the expected reason: {t}"));
+    let verdict = match (diffs.is_empty(), broken.is_empty(), &other_reason) {
+        (_, false, _) => Verdict::BreaksWallet,
+        (false, true, _) => Verdict::Differs,
+        (true, true, Some(_)) => Verdict::Inconclusive,
+        (true, true, None) => Verdict::Match,
     };
     diffs.extend(broken);
+    diffs.extend(other_reason);
     (verdict, diffs)
 }
 
@@ -323,15 +375,27 @@ fn spend_op_true(utxo: &rpc::GetAddressUtxosReply, branch_id: u32) -> Vec<u8> {
     tx
 }
 
+/// What the server said about its chain.
+struct Chain {
+    tip: u64,
+    is_main: bool,
+    branch_id: String,
+}
+
+impl Chain {
+    fn branch_id(&self) -> Result<u32, Status> {
+        u32::from_str_radix(&self.branch_id, 16)
+            .map_err(|_| Status::internal("bad consensusBranchId"))
+    }
+}
+
 /// Returns `None` when the server has no output that this case can spend.
 async fn send_twice(
     c: &mut CompactTxStreamerClient<Channel>,
     address: &str,
-    tip: u64,
+    chain: &Chain,
 ) -> Result<Option<rpc::SendResponse>, Status> {
-    let info = c.get_lightd_info(rpc::Empty {}).await?.into_inner();
-    let branch_id = u32::from_str_radix(&info.consensus_branch_id, 16)
-        .map_err(|_| Status::internal("bad consensusBranchId"))?;
+    let branch_id = chain.branch_id()?;
     let utxos = c
         .get_address_utxos(rpc::GetAddressUtxosArg {
             addresses: vec![address.into()],
@@ -343,7 +407,7 @@ async fn send_twice(
         .address_utxos;
     let mature = utxos
         .iter()
-        .filter(|u| u.height + COINBASE_MATURITY <= tip && u.value_zat > FEE);
+        .filter(|u| u.height + COINBASE_MATURITY <= chain.tip && u.value_zat > FEE);
     // An earlier run may have spent some of these in the mempool already.
     for utxo in mature.take(MAX_ITEMS) {
         let tx = rpc::RawTransaction {
@@ -380,8 +444,9 @@ async fn drain<T>(r: Result<tonic::Response<Streaming<T>>, Status>) -> (usize, R
 async fn call(
     c: &mut CompactTxStreamerClient<Channel>,
     req: &Request,
-    tip: u64,
+    chain: &Chain,
 ) -> Result<Option<Observed>, Status> {
+    let tip = chain.tip;
     let (mut items, mut send_error, mut height_seen) = (None, None, None);
     let mut streamed = |(n, r): (usize, Result<(), Status>)| {
         items = Some(n);
@@ -420,9 +485,14 @@ async fn call(
         }
         Request::GetTaddressTransactions {
             address,
+            test_address,
             start,
             end,
         } => {
+            let address = match test_address {
+                Some(test) if !chain.is_main => test,
+                _ => address,
+            };
             let range = (start.is_some() || end.is_some()).then(|| rpc::BlockRange {
                 start: block_id(*start, tip),
                 end: block_id(*end, tip),
@@ -445,17 +515,23 @@ async fn call(
             };
             streamed(drain(c.get_mempool_tx(r).await).await)
         }
-        Request::SendTransaction { data } => {
-            let tx = rpc::RawTransaction {
-                data: bytes(&Some(data.clone()))?,
-                height: 0,
-            };
-            c.send_transaction(tx).await.map(|r| {
-                let r = r.into_inner();
-                send_error = Some((r.error_code, r.error_message));
-            })
+        Request::SendTransaction {
+            data,
+            server_branch_id: replace,
+        } => {
+            let mut data = bytes(&Some(data.clone()))?;
+            if *replace {
+                data[8..12].copy_from_slice(&chain.branch_id()?.to_le_bytes());
+            }
+            c.send_transaction(rpc::RawTransaction { data, height: 0 })
+                .await
+                .map(|r| {
+                    let r = r.into_inner();
+                    send_error = Some((r.error_code, r.error_message));
+                })
         }
-        Request::SendTwice { op_true_address } => match send_twice(c, op_true_address, tip).await {
+        Request::SendTwice { op_true_address } => match send_twice(c, op_true_address, chain).await
+        {
             Ok(None) => return Ok(None),
             Ok(Some(r)) => {
                 send_error = Some((r.error_code, r.error_message));
@@ -512,6 +588,11 @@ pub async fn run(
         .map_err(|e| format!("GetLatestBlock: {e}"))?
         .into_inner()
         .height;
+    let chain = Chain {
+        tip,
+        is_main: info.chain_name == "main",
+        branch_id: info.consensus_branch_id.clone(),
+    };
 
     let mut results = Vec::new();
     for case in &corpus.cases {
@@ -525,7 +606,7 @@ pub async fn run(
             results.push(skipped("needs --allow-send"));
             continue;
         }
-        let got = match tokio::time::timeout(timeout, call(&mut c, &case.request, tip)).await {
+        let got = match tokio::time::timeout(timeout, call(&mut c, &case.request, &chain)).await {
             Ok(r) => match r.map_err(|e| e.to_string())? {
                 Some(o) => o,
                 None => {

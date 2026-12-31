@@ -1,0 +1,1732 @@
+[
+  {
+    "server": "zec.rocks:443",
+    "vendor": "ECC LightWalletD",
+    "version": "v0.7.0",
+    "chain": "main",
+    "tip": 3734532,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction 0000000000000000000000000000000000000000000000000000000000000000 failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction abababababababababababababababababababababababababababababababab failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: transaction ID has invalid length: 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3735532 is newer than the latest block"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlock: request for unspecified identifier"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3735532 is newer than the latest block",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3734535 is newer than the latest block",
+          "items": 8
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlockRange: must specify start and end heights",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: z_gettreestate failed: -8: the requested block is not in the main chain"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: must specify a block height or ID (hash)"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: block hash has invalid length: 31"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "checkAddress: \"not-an-address\" is not a t-address or a PQ address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTaddressTransactions: must specify block range",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "zec-node.cakewallet.com:443",
+    "vendor": "ECC LightWalletD",
+    "version": "v0.7.0",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction 0000000000000000000000000000000000000000000000000000000000000000 failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction abababababababababababababababababababababababababababababababab failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: transaction ID has invalid length: 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3735534 is newer than the latest block"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlock: request for unspecified identifier"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3735534 is newer than the latest block",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 3734535 is newer than the latest block",
+          "items": 6
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlockRange: must specify start and end heights",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: z_gettreestate failed: -8: the requested block is not in the main chain"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: must specify a block height or ID (hash)"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: block hash has invalid length: 31"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "checkAddress: \"not-an-address\" is not a t-address or a PQ address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTaddressTransactions: must specify block range",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "lwd.zfnd.org:443",
+    "vendor": "Zinder",
+    "version": "1.0.0-beta.4",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "wire decode expected 32 bytes, received 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735534 is newer than latest block 3734534"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735535 is newer than latest block 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3734834 is newer than latest block 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "tree state height 3735534 is newer than latest block 3734534"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transparent address could not be parsed: parse error: invalid Bech32 encoding",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "testnet.lwd.zfnd.org:443",
+    "vendor": "Zinder",
+    "version": "1.0.0-beta.4",
+    "chain": "test",
+    "tip": 4807081,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "wire decode expected 32 bytes, received 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 4808081 is newer than latest block 4807081"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 4808082 is newer than latest block 4807081",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 4807381 is newer than latest block 4807081",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "tree state height 4808081 is newer than latest block 4807081"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transparent address could not be parsed: parse error: invalid Bech32 encoding",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "na.fastz.cash:443",
+    "vendor": "Ztreamer",
+    "version": "0.4.5",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735534 is above the chain tip"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "compact block height 3735534 is outside indexed coverage"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "4 stream items, reference 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "items": 4
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "eu.fastz.cash:443",
+    "vendor": "Ztreamer",
+    "version": "0.4.5",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735534 is above the chain tip"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "compact block height 3735534 is outside indexed coverage"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "4 stream items, reference 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "items": 4
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "lightwalletd.mainnet.cipherscan.app:443",
+    "vendor": "Ztreamer",
+    "version": "0.4.4",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "ZODL Swift wallet SDK, Tor path: an unknown transaction is reported as a fetch error instead of 'not recognized'"
+        ],
+        "observed": {
+          "code": "NotFound",
+          "message": "transaction not found"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735534 is above the chain tip"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "compact block height 3735534 is outside indexed coverage"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "4 stream items, reference 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "items": 4
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  },
+  {
+    "server": "shield.fastz.cash:443",
+    "vendor": "Ztreamer",
+    "version": "0.4.5",
+    "chain": "main",
+    "tip": 3734534,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "zero-indexer-shim: GetTransaction: getrawtransaction 0000000000000000000000000000000000000000000000000000000000000000 failed: -5: No such mempool or main chain transaction"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "zero-indexer-shim: GetTransaction: getrawtransaction abababababababababababababababababababababababababababababababab failed: -5: No such mempool or main chain transaction"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "zero-indexer-shim: GetTransaction: transaction ID has invalid length: 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "zero-indexer-shim: GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 3735534 is above the chain tip"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 3734534",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "compact block height 3735534 is outside indexed coverage"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block range is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "4 stream items, reference 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "items": 4
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.expired",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      },
+      {
+        "id": "send.twice",
+        "verdict": "skipped",
+        "reasons": [
+          "needs --allow-send"
+        ]
+      }
+    ]
+  }
+]
