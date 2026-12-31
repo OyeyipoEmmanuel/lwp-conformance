@@ -12,13 +12,23 @@ cargo run -- --plaintext 127.0.0.1:9067          # a local server
 cargo run -- --plaintext --allow-send 127.0.0.1:9067
 ```
 
-`--allow-send` adds the two `SendTransaction` cases. Use it only on a server you run. Everything else is read-only. `--json` prints the full recorded answers.
+`--allow-send` adds the eight cases that send transactions. Use it only on a server you run. Everything else is read-only. `--json` prints the full recorded answers.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | Every case that ran matches |
 | 1 | At least one case differs or breaks a wallet |
 | 2 | A server or case could not be checked |
+
+## Local test network
+
+```sh
+localnet/run.sh
+```
+
+This starts a private network in Docker and runs all 23 cases against lightwalletd, Zinder, ztreamer and Zaino. It takes about a minute once the images are downloaded. Stop it with `docker compose -f localnet/compose.yaml down`.
+
+Zebra provides the chain, with every upgrade up to NU8 active. Zaino 0.10.2 [cannot read blocks from NU7 onward](https://github.com/zingolabs/zaino/issues/1731), so it gets its own chain that stops at NU6.3.
 
 ## Reading the results
 
@@ -33,7 +43,25 @@ cargo run -- --plaintext --allow-send 127.0.0.1:9067
 
 `BreaksWallet` comes from reading wallet source code. The suite does not run the wallet. Each rule links to the code it models.
 
-## Results, 30 December 2026
+## Local results, 31 December 2026
+
+All 23 cases, on released versions with a Zebra 8.0.1 node. Full answers: [`results/2026-12-31-local-network.json`](results/2026-12-31-local-network.json).
+
+| Software | Match | Differs | Breaks wallet | Inconclusive |
+|---|---|---|---|---|
+| lightwalletd 0.7.0 | 23 | 0 | 0 | 0 |
+| Zinder 1.0.0-beta.4 | 21 | 1 | 1 | 0 |
+| ztreamer 0.4.7 | 17 | 5 | 1 | 0 |
+| Zaino 0.10.2 | 7 | 15 | 0 | 1 |
+
+- **Refused transactions:** lightwalletd, Zinder and ztreamer pass on the node's reason in `SendResponse`. Zaino returns the gRPC status `INTERNAL` instead, with the reason inside the text.
+- **Sending the same transaction twice:** the second refusal contains "already" on all four servers, but Zaino's is again an `INTERNAL` status. Some wallets treat "already" as success. Zkignal suggested this case.
+- **One extra byte after a transaction:** ztreamer ignores it. The others report a malformed transaction.
+- **Unknown transaction:** Zinder and ztreamer have fixed the text that the Swift SDK's Tor path could not recognise. Zaino returns `INTERNAL`, [reported by We3bh](https://github.com/zingolabs/zaino/issues/1751).
+- **Error codes:** for a transaction that breaks a consensus rule, Zebra returns `-25` the first time and `-1` if it is sent again before the next block. The suite does not check those codes.
+- **Inconclusive:** Zaino's chain still allows version 4 transactions, so its node waits for the missing input until the request times out.
+
+## Public server results, 30 December 2026
 
 15 read-only cases per server. Full answers: [`results/2026-12-30-public-servers.json`](results/2026-12-30-public-servers.json).
 
@@ -55,8 +83,8 @@ cargo run -- --plaintext --allow-send 127.0.0.1:9067
 
 ## Not covered yet
 
-- Zaino (no public server tested)
-- `SendTransaction` refusals on a real server; those two cases have only run against the test server
+- Zaino on NU7 and later
+- Refusals from a Zakura node; the local network uses Zebra
 - Reorgs, mempool stream endings, activation heights and NU9 formats
 
 ## Licence

@@ -1,0 +1,1044 @@
+[
+  {
+    "server": "127.0.0.1:29067",
+    "vendor": "ECC LightWalletD",
+    "version": "v0.7.0",
+    "chain": "regtest",
+    "tip": 131,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction 0000000000000000000000000000000000000000000000000000000000000000 failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "GetTransaction: getrawtransaction abababababababababababababababababababababababababababababababab failed: -5: Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: transaction ID has invalid length: 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 1131 is newer than the latest block"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlock: request for unspecified identifier"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 1131 is newer than the latest block",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "GetBlock: block 132 is newer than the latest block",
+          "items": 6
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetBlockRange: must specify start and end heights",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: z_gettreestate failed: -8: the requested block is not in the main chain"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: must specify a block height or ID (hash)"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTreeState: block hash has invalid length: 31"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "checkAddress: \"not-an-address\" is not a t-address or a PQ address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTaddressTransactions: must specify block range",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "bad transaction data"
+        }
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: transaction::Hash(\"private\"), error: transaction did not pass consensus validation: transaction version 4 not supported by the network upgrade Nu8"
+          ]
+        }
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+          ]
+        }
+      },
+      {
+        "id": "send.expired",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction must not be mined at a block Height(132) greater than its expiry Height(1), failing transaction transaction::Hash(\"91ecb78eb3e90de1a71c2b5c09654f2754dfa227012f6e5348232f07e5fb6c30\")"
+          ]
+        }
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "parse error: trailing bytes after transaction"
+          ]
+        }
+      },
+      {
+        "id": "send.twice",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -1,
+            "transaction already exists in mempool"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "server": "127.0.0.1:29068",
+    "vendor": "Zinder",
+    "version": "1.0.0-beta.4",
+    "chain": "test",
+    "tip": 132,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found in mempool or best chain"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "wire decode expected 32 bytes, received 31"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "GetTransaction: specify a txid"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 1132 is newer than latest block 132"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 1133 is newer than latest block 132",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 432 is newer than latest block 132",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "tree state height 1132 is newer than latest block 132"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block identifier is unspecified"
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transparent address could not be parsed: parse error: invalid Bech32 encoding",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transparent address network does not match server network",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude txid 0 is larger than 32 bytes",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: transaction::Hash(\"private\"), error: transaction did not pass consensus validation: transaction version 4 not supported by the network upgrade Nu8"
+          ]
+        }
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+          ]
+        }
+      },
+      {
+        "id": "send.expired",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction must not be mined at a block Height(133) greater than its expiry Height(1), failing transaction transaction::Hash(\"91ecb78eb3e90de1a71c2b5c09654f2754dfa227012f6e5348232f07e5fb6c30\")"
+          ]
+        }
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "parse error: trailing bytes after transaction"
+          ]
+        }
+      },
+      {
+        "id": "send.twice",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -27,
+            "transaction already exists in mempool"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "server": "127.0.0.1:29069",
+    "vendor": "Ztreamer",
+    "version": "0.4.7",
+    "chain": "regtest",
+    "tip": 133,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "NotFound",
+          "message": "Transaction not found"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "transaction hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "block 1133 is above the chain tip"
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 133",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "breaks-wallet",
+        "reasons": [
+          "0 stream items, reference at least 6",
+          "ZODL Swift wallet SDK, SDKSynchronizer: sync cannot reach the tip"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "range exceeds compact tip 133",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "range.end is required",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "compact block height 1133 is outside indexed coverage"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "block hash must be 32 bytes"
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "not a valid legacy or post-quantum transparent address",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "bad transaction data"
+        }
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "parse error: bad tx header"
+          ]
+        }
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: transaction::Hash(\"private\"), error: transaction did not pass consensus validation: transaction version 4 not supported by the network upgrade Nu8"
+          ]
+        }
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+          ]
+        }
+      },
+      {
+        "id": "send.expired",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -25,
+            "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction must not be mined at a block Height(134) greater than its expiry Height(1), failing transaction transaction::Hash(\"91ecb78eb3e90de1a71c2b5c09654f2754dfa227012f6e5348232f07e5fb6c30\")"
+          ]
+        }
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -22,
+            "io error: failed to fill whole buffer"
+          ]
+        }
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "differs",
+        "reasons": [
+          "errorCode -1, reference -22"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -1,
+            "the transaction will be rejected from the mempool until the next chain tip block: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+          ]
+        }
+      },
+      {
+        "id": "send.twice",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "send_error": [
+            -1,
+            "transaction already exists in mempool"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "server": "127.0.0.1:29070",
+    "vendor": "ZingoLabs ZainoD",
+    "version": "0.10.2",
+    "chain": "test",
+    "tip": 131,
+    "results": [
+      {
+        "id": "tx.unknown",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference NotFound"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "RPC error: LegacyRpcError { code: -5, message: \"No such mempool or main chain transaction\" }"
+        }
+      },
+      {
+        "id": "tx.unknown-nonzero",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference NotFound"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "RPC error: LegacyRpcError { code: -5, message: \"No such mempool or main chain transaction\" }"
+        }
+      },
+      {
+        "id": "tx.short-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "Error: Transaction hash incorrect"
+        }
+      },
+      {
+        "id": "tx.no-id",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "Error: Transaction hash incorrect"
+        }
+      },
+      {
+        "id": "block.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "Error: Height out of range [1131]. Height requested is greater than the best chain tip [131]."
+        }
+      },
+      {
+        "id": "block.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "range.above-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "Error: Height out of range [1132]. Height requested is greater than the best chain tip [131].",
+          "items": 0
+        }
+      },
+      {
+        "id": "range.across-tip",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "Error: Height out of range [431]. Height requested is greater than the best chain tip [131].",
+          "items": 6
+        }
+      },
+      {
+        "id": "range.no-end",
+        "verdict": "differs",
+        "reasons": [
+          "code OutOfRange, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "OutOfRange",
+          "message": "Error: No end height given.",
+          "items": 0
+        }
+      },
+      {
+        "id": "tree.above-tip",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "RPC error: LegacyRpcError { code: -8, message: \"Failed to fetch block data.\" }"
+        }
+      },
+      {
+        "id": "tree.no-id",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "tree.short-hash",
+        "verdict": "differs",
+        "reasons": [
+          "code Ok, reference InvalidArgument",
+          "answered with block 0"
+        ],
+        "observed": {
+          "code": "Ok",
+          "message": "",
+          "height": 0
+        }
+      },
+      {
+        "id": "taddr.invalid",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: not a decodable Zcash address: Not a Zcash address",
+          "items": 0
+        }
+      },
+      {
+        "id": "taddr.no-range",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "Error: No block range given.",
+          "items": 0
+        }
+      },
+      {
+        "id": "mempool.long-suffix",
+        "verdict": "match",
+        "reasons": [],
+        "observed": {
+          "code": "InvalidArgument",
+          "message": "exclude suffix too long: 33 > 32",
+          "items": 0
+        }
+      },
+      {
+        "id": "send.empty",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference InvalidArgument"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: malformed transaction: io error: failed to fill whole buffer"
+        }
+      },
+      {
+        "id": "send.garbage",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: malformed transaction: io error: failed to fill whole buffer"
+        }
+      },
+      {
+        "id": "send.old-version",
+        "verdict": "inconclusive",
+        "reasons": [
+          "server returned DeadlineExceeded"
+        ],
+        "observed": {
+          "code": "DeadlineExceeded",
+          "message": "client timeout"
+        }
+      },
+      {
+        "id": "send.wrong-branch",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: rejected by validator: failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+        }
+      },
+      {
+        "id": "send.expired",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: rejected by validator: failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"
+        }
+      },
+      {
+        "id": "send.truncated",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: malformed transaction: io error: failed to fill whole buffer"
+        }
+      },
+      {
+        "id": "send.trailing-byte",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator rejected the query: malformed transaction: parse error: trailing bytes after transaction"
+        }
+      },
+      {
+        "id": "send.twice",
+        "verdict": "differs",
+        "reasons": [
+          "code Internal, reference Ok",
+          "refusal was not reported in SendResponse.errorCode"
+        ],
+        "observed": {
+          "code": "Internal",
+          "message": "InternalServerError: error receiving data from backing node: critical error in backing block source: validator unreachable: transaction already exists in mempool"
+        }
+      }
+    ]
+  }
+]

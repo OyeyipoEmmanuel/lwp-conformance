@@ -1,0 +1,3 @@
+localnet/*.sh text eol=lf
+localnet/*.toml text eol=lf
+localnet/*.yaml text eol=lf

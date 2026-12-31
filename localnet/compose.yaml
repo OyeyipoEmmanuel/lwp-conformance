@@ -1,0 +1,72 @@
+# A private Zcash network with one Zebra node and four light wallet servers.
+# Ports are published on 127.0.0.1 only.
+name: lwp-localnet
+services:
+  zebra:
+    image: zfnd/zebra:8.0.1
+    environment:
+      CONFIG_FILE_PATH: /etc/zebra/zebra.toml
+      ZEBRA_RPC__LISTEN_ADDR: 0.0.0.0:18232
+      ZEBRA_RPC__ENABLE_COOKIE_AUTH: "false"
+      # P2SH address of the script OP_TRUE. Anyone can spend its outputs without a
+      # key, which lets the runner build valid transactions.
+      ZEBRA_MINING__MINER_ADDRESS: t2SRyAR26tXTnZHfpa3jPqeyYmxCbAZxUnh
+    volumes:
+      - ./zebra.toml:/etc/zebra/zebra.toml:ro
+    ports: ["127.0.0.1:29232:18232"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getblockcount\",\"params\":[]}' http://127.0.0.1:18232"]
+      interval: 3s
+      retries: 20
+
+  lightwalletd:
+    image: electriccoinco/lightwalletd:v0.7.0
+    depends_on: { zebra: { condition: service_healthy } }
+    restart: on-failure
+    command: >-
+      --no-tls-very-insecure --grpc-bind-addr 0.0.0.0:9067 --log-file /dev/stdout
+      --rpchost zebra --rpcport 18232 --rpcuser zebra --rpcpassword zebra
+      --data-dir /tmp/lwd --nocache
+    ports: ["127.0.0.1:29067:9067"]
+
+  zinder:
+    image: ghcr.io/zcashfoundation/zinder:v1.0.0-beta.4
+    depends_on: { zebra: { condition: service_healthy } }
+    restart: on-failure
+    command: ["serve"]
+    environment:
+      ZINDER_DEPLOYMENT__PRESET: light-wallet
+      ZINDER_NETWORK__NAME: zcash-regtest
+      ZINDER_NODE__JSON_RPC_ADDR: http://zebra:18232
+      ZINDER_NODE__AUTH__METHOD: none
+      ZINDER_STORAGE__DATA_DIR: /var/lib/zinder
+      ZINDER_SECURITY__ALLOW_PUBLIC_BIND: "true"
+      ZINDER_LIGHTWALLETD__LISTEN_ADDR: "[::]:9067"
+    ports: ["127.0.0.1:29068:9067"]
+
+  ztreamer:
+    image: ghcr.io/zcashlabs/ztreamer:0.4.7
+    depends_on: { zebra: { condition: service_healthy } }
+    restart: on-failure
+    command: ["--grpc-listen", "0.0.0.0:9067", "--remote-rpc", "http://zebra:zebra@zebra:18232"]
+    ports: ["127.0.0.1:29069:9067"]
+
+  # Zaino has its own node because it cannot read blocks from NU7 onward.
+  zebra-nu63:
+    extends: { service: zebra }
+    volumes:
+      - ./zebra-nu6.3.toml:/etc/zebra/zebra.toml:ro
+    ports: !override ["127.0.0.1:29233:18232"]
+
+  zaino:
+    image: zingodevops/zainod:0.10.2-no-tls
+    depends_on: { zebra-nu63: { condition: service_healthy } }
+    restart: on-failure
+    command: ["start", "--config", "/etc/zaino/zindexer.toml"]
+    environment:
+      ZAINO_NETWORK: Regtest
+      ZAINO_VALIDATOR_SETTINGS__VALIDATOR_JSONRPC_LISTEN_ADDRESS: zebra-nu63:18232
+      ZAINO_GRPC_SETTINGS__LISTEN_ADDRESS: 0.0.0.0:8137
+    volumes:
+      - ./zaino.toml:/etc/zaino/zindexer.toml:ro
+    ports: ["127.0.0.1:29070:8137"]

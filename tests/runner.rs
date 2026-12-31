@@ -4,7 +4,7 @@ use lwp_conformance::{
     rpc::compact_tx_streamer_server::{CompactTxStreamer, CompactTxStreamerServer},
     run, Report, Verdict, CORPUS,
 };
-use std::time::Duration;
+use std::{collections::HashSet, sync::Mutex, time::Duration};
 use tonic::{codegen::BoxStream, Request, Response, Status};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -15,9 +15,12 @@ enum Fault {
     SendAsStatus,
     Busy,
     RefuseRangeAcrossTip,
+    WrongSendCode,
+    DuplicateWording,
 }
 
-struct Server(Fault);
+struct Server(Fault, Mutex<HashSet<Vec<u8>>>);
+const SPENDABLE: [u8; 32] = [7; 32];
 const TIP: u64 = 5000;
 type R<T> = Result<Response<T>, Status>;
 
@@ -27,6 +30,7 @@ impl CompactTxStreamer for Server {
         Ok(Response::new(rpc::LightdInfo {
             vendor: "fake".into(),
             chain_name: "main".into(),
+            consensus_branch_id: "42e13092".into(),
             ..Default::default()
         }))
     }
@@ -96,13 +100,39 @@ impl CompactTxStreamer for Server {
     ) -> R<BoxStream<rpc::CompactTx>> {
         Err(Status::invalid_argument("too long"))
     }
+    async fn get_address_utxos(
+        &self,
+        _: Request<rpc::GetAddressUtxosArg>,
+    ) -> R<rpc::GetAddressUtxosReplyList> {
+        Ok(Response::new(rpc::GetAddressUtxosReplyList {
+            address_utxos: vec![rpc::GetAddressUtxosReply {
+                txid: SPENDABLE.to_vec(),
+                script: vec![0x51],
+                value_zat: 50_000,
+                height: 10,
+                ..Default::default()
+            }],
+        }))
+    }
     async fn send_transaction(&self, r: Request<rpc::RawTransaction>) -> R<rpc::SendResponse> {
         if r.get_ref().data.is_empty() || self.0 == Fault::SendAsStatus {
             return Err(Status::invalid_argument("bad transaction data"));
         }
+        let data = r.into_inner().data;
+        let (code, message) = if data.windows(32).any(|w| w == SPENDABLE) {
+            match (self.1.lock().unwrap().insert(data), self.0) {
+                (true, _) => (0, "txid"),
+                (false, Fault::DuplicateWording) => (-1, "duplicate"),
+                (false, _) => (-1, "transaction already in mempool"),
+            }
+        } else if self.0 == Fault::WrongSendCode {
+            (-1, "refused")
+        } else {
+            (-22, "TX decode failed")
+        };
         Ok(Response::new(rpc::SendResponse {
-            error_code: -22,
-            error_message: "TX decode failed".into(),
+            error_code: code,
+            error_message: message.into(),
         }))
     }
 }
@@ -113,7 +143,10 @@ async fn check(fault: Fault, allow_send: bool) -> Report {
     let incoming = tokio_stream::wrappers::TcpListenerStream::new(l);
     tokio::spawn(
         tonic::transport::Server::builder()
-            .add_service(CompactTxStreamerServer::new(Server(fault)))
+            .add_service(CompactTxStreamerServer::new(Server(
+                fault,
+                Mutex::default(),
+            )))
             .serve_with_incoming(incoming),
     );
     run(
@@ -147,7 +180,13 @@ async fn send_cases_are_skipped_by_default() {
         not_matching(&r),
         vec![
             ("send.empty", Verdict::Skipped),
-            ("send.garbage", Verdict::Skipped)
+            ("send.garbage", Verdict::Skipped),
+            ("send.old-version", Verdict::Skipped),
+            ("send.wrong-branch", Verdict::Skipped),
+            ("send.expired", Verdict::Skipped),
+            ("send.truncated", Verdict::Skipped),
+            ("send.trailing-byte", Verdict::Skipped),
+            ("send.twice", Verdict::Skipped)
         ]
     );
 }
@@ -178,9 +217,36 @@ async fn wrong_code_is_a_difference() {
 
 #[tokio::test]
 async fn refusal_sent_as_grpc_status_is_a_difference() {
+    let mut want = [
+        "send.garbage",
+        "send.old-version",
+        "send.wrong-branch",
+        "send.expired",
+        "send.truncated",
+        "send.trailing-byte",
+    ]
+    .map(|id| (id, Verdict::Differs))
+    .to_vec();
+    // This server refuses the first send too, so there is nothing to repeat.
+    want.push(("send.twice", Verdict::Skipped));
+    assert_eq!(not_matching(&check(Fault::SendAsStatus, true).await), want);
+}
+
+#[tokio::test]
+async fn malformed_transaction_needs_the_decode_error_code() {
     assert_eq!(
-        not_matching(&check(Fault::SendAsStatus, true).await),
-        vec![("send.garbage", Verdict::Differs)]
+        not_matching(&check(Fault::WrongSendCode, true).await),
+        ["send.garbage", "send.truncated", "send.trailing-byte"]
+            .map(|id| (id, Verdict::Differs))
+            .to_vec()
+    );
+}
+
+#[tokio::test]
+async fn second_send_must_say_already() {
+    assert_eq!(
+        not_matching(&check(Fault::DuplicateWording, true).await),
+        vec![("send.twice", Verdict::Differs)]
     );
 }
 

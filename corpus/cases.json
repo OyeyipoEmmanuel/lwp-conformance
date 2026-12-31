@@ -1,5 +1,5 @@
 {
-  "corpus_version": "0.2.0",
+  "corpus_version": "0.3.0",
   "protocol": { "repo": "zcash/lightwallet-protocol", "commit": "d55cc63862997b30783f5c668c4de3225c0119d9" },
   "reference": { "repo": "zcash/lightwalletd", "commit": "3ca56d4f91ba5d6f8394ccfc8161144f095ed29f", "file": "frontend/service.go, common/common.go" },
   "wallet_rules": [
@@ -75,6 +75,24 @@
       "expect": { "code": "InvalidArgument" } },
     { "id": "send.garbage", "title": "Send bytes that are not a transaction",
       "request": { "method": "SendTransaction", "data": "deadbeef" }, "writes": true,
-      "expect": { "code": "Ok", "send_refused": true } }
+      "expect": { "code": "Ok", "send_refused": true, "send_code": -22 } },
+    { "id": "send.old-version", "title": "Send a version 4 transaction, which NU7 and later reject",
+      "request": { "method": "SendTransaction", "data": "0400008085202f8901abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac00000000000000000000000000000000000000" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true } },
+    { "id": "send.wrong-branch", "title": "Send a transaction built for an old network upgrade (NU5 branch ID)",
+      "request": { "method": "SendTransaction", "data": "050000800a27a726b4d0d6c2000000000000000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac000000" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true } },
+    { "id": "send.expired", "title": "Send a transaction that expired at height 1",
+      "request": { "method": "SendTransaction", "data": "050000800a27a7269230e142000000000100000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac000000" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true } },
+    { "id": "send.truncated", "title": "Send a transaction with the end cut off",
+      "request": { "method": "SendTransaction", "data": "050000800a27a726b4d0d6c2000000000000000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a9141111111111" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true, "send_code": -22 } },
+    { "id": "send.trailing-byte", "title": "Send a transaction with one extra byte at the end",
+      "request": { "method": "SendTransaction", "data": "050000800a27a726b4d0d6c2000000000000000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac00000000" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true, "send_code": -22 } },
+    { "id": "send.twice", "title": "Send a valid transaction, then send it again",
+      "request": { "method": "SendTwice", "op_true_address": "t2SRyAR26tXTnZHfpa3jPqeyYmxCbAZxUnh" }, "writes": true,
+      "expect": { "code": "Ok", "send_refused": true, "send_message": "already" } }
   ]
 }

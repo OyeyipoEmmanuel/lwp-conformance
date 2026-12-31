@@ -76,6 +76,10 @@ pub struct Expect {
     /// SendTransaction must answer with a non-zero `errorCode`.
     #[serde(default)]
     pub send_refused: bool,
+    /// The `errorCode` the reference returns with a Zebra node behind it.
+    pub send_code: Option<i32>,
+    /// Text that the refusal must contain.
+    pub send_message: Option<String>,
 }
 
 /// A block height, fixed or relative to the server's own tip.
@@ -122,6 +126,11 @@ pub enum Request {
     },
     SendTransaction {
         data: String,
+    },
+    /// Spend a mature output of a P2SH address whose script is `OP_TRUE`, then
+    /// send the same bytes again. Only a test network has such outputs.
+    SendTwice {
+        op_true_address: String,
     },
 }
 
@@ -192,9 +201,13 @@ pub fn load_corpus(json: &str) -> Result<Corpus, String> {
         if case.expect.min_items.is_some_and(|n| n > MAX_ITEMS) {
             return Err(format!("{}: min_items is above {MAX_ITEMS}", case.id));
         }
-        if matches!(case.request, Request::SendTransaction { .. }) != case.writes {
+        let sends = matches!(
+            case.request,
+            Request::SendTransaction { .. } | Request::SendTwice { .. }
+        );
+        if sends != case.writes {
             return Err(format!(
-                "{}: `writes` must be set exactly for SendTransaction",
+                "{}: `writes` must be set exactly for cases that send",
                 case.id
             ));
         }
@@ -243,6 +256,16 @@ pub fn judge(case: &Case, rules: &[WalletRule], got: &Observed) -> (Verdict, Vec
     if case.expect.send_refused && !matches!(got.send_error, Some((c, _)) if c != 0) {
         diffs.push("refusal was not reported in SendResponse.errorCode".into());
     }
+    if let (Some(want), Some((c, _))) = (case.expect.send_code, &got.send_error) {
+        if *c != 0 && *c != want {
+            diffs.push(format!("errorCode {c}, reference {want}"));
+        }
+    }
+    if let (Some(want), Some((c, m))) = (&case.expect.send_message, &got.send_error) {
+        if *c != 0 && !m.contains(want.as_str()) {
+            diffs.push(format!("refusal does not contain \"{want}\": {m}"));
+        }
+    }
     // A successful reply has no error text for a wallet to misread.
     let broken: Vec<String> = rules
         .iter()
@@ -276,6 +299,67 @@ fn block_id(h: Option<Height>, tip: u64) -> Option<rpc::BlockId> {
     })
 }
 
+/// Coinbase outputs can be spent after this many blocks.
+const COINBASE_MATURITY: u64 = 100;
+const FEE: i64 = 10_000;
+
+/// A v5 transaction that spends an `OP_TRUE` P2SH output back to its own script.
+/// It needs no signature.
+fn spend_op_true(utxo: &rpc::GetAddressUtxosReply, branch_id: u32) -> Vec<u8> {
+    let mut tx = Vec::new();
+    for word in [0x8000_0005_u32, 0x26A7_270A, branch_id, 0, 0] {
+        tx.extend(word.to_le_bytes());
+    }
+    tx.push(1);
+    tx.extend(&utxo.txid);
+    tx.extend(utxo.index.to_le_bytes());
+    tx.extend([2, 1, 0x51]); // scriptSig: push the one-byte script OP_TRUE
+    tx.extend([0xff; 4]);
+    tx.push(1);
+    tx.extend((utxo.value_zat - FEE).to_le_bytes());
+    tx.push(utxo.script.len() as u8);
+    tx.extend(&utxo.script);
+    tx.extend([0, 0, 0]); // no Sapling spends, Sapling outputs or Orchard actions
+    tx
+}
+
+/// Returns `None` when the server has no output that this case can spend.
+async fn send_twice(
+    c: &mut CompactTxStreamerClient<Channel>,
+    address: &str,
+    tip: u64,
+) -> Result<Option<rpc::SendResponse>, Status> {
+    let info = c.get_lightd_info(rpc::Empty {}).await?.into_inner();
+    let branch_id = u32::from_str_radix(&info.consensus_branch_id, 16)
+        .map_err(|_| Status::internal("bad consensusBranchId"))?;
+    let utxos = c
+        .get_address_utxos(rpc::GetAddressUtxosArg {
+            addresses: vec![address.into()],
+            start_height: 0,
+            max_entries: 0,
+        })
+        .await?
+        .into_inner()
+        .address_utxos;
+    let mature = utxos
+        .iter()
+        .filter(|u| u.height + COINBASE_MATURITY <= tip && u.value_zat > FEE);
+    // An earlier run may have spent some of these in the mempool already.
+    for utxo in mature.take(MAX_ITEMS) {
+        let tx = rpc::RawTransaction {
+            data: spend_op_true(utxo, branch_id),
+            height: 0,
+        };
+        match c.send_transaction(tx.clone()).await {
+            Ok(r) if r.get_ref().error_code == 0 => {
+                return c.send_transaction(tx).await.map(|r| Some(r.into_inner()))
+            }
+            _ => {}
+        }
+    }
+    Ok(None)
+}
+
 async fn drain<T>(r: Result<tonic::Response<Streaming<T>>, Status>) -> (usize, Result<(), Status>) {
     let mut stream = match r {
         Ok(r) => r.into_inner(),
@@ -292,11 +376,12 @@ async fn drain<T>(r: Result<tonic::Response<Streaming<T>>, Status>) -> (usize, R
     (n, Ok(()))
 }
 
+/// Returns `None` when the server lacks what the case needs.
 async fn call(
     c: &mut CompactTxStreamerClient<Channel>,
     req: &Request,
     tip: u64,
-) -> Result<Observed, Status> {
+) -> Result<Option<Observed>, Status> {
     let (mut items, mut send_error, mut height_seen) = (None, None, None);
     let mut streamed = |(n, r): (usize, Result<(), Status>)| {
         items = Some(n);
@@ -370,18 +455,26 @@ async fn call(
                 send_error = Some((r.error_code, r.error_message));
             })
         }
+        Request::SendTwice { op_true_address } => match send_twice(c, op_true_address, tip).await {
+            Ok(None) => return Ok(None),
+            Ok(Some(r)) => {
+                send_error = Some((r.error_code, r.error_message));
+                Ok(())
+            }
+            Err(e) => Err(e),
+        },
     };
     let (code, message) = match r {
         Ok(()) => (Code::Ok, String::new()),
         Err(s) => (s.code(), s.message().to_string()),
     };
-    Ok(Observed {
+    Ok(Some(Observed {
         code: format!("{code:?}"),
         message,
         items,
         send_error,
         height: height_seen,
-    })
+    }))
 }
 
 pub async fn run(
@@ -422,18 +515,24 @@ pub async fn run(
 
     let mut results = Vec::new();
     for case in &corpus.cases {
+        let skipped = |why: &str| CaseResult {
+            id: case.id.clone(),
+            verdict: Verdict::Skipped,
+            reasons: vec![why.into()],
+            observed: None,
+        };
         if case.writes && !allow_send {
-            let reasons = vec!["needs --allow-send".into()];
-            results.push(CaseResult {
-                id: case.id.clone(),
-                verdict: Verdict::Skipped,
-                reasons,
-                observed: None,
-            });
+            results.push(skipped("needs --allow-send"));
             continue;
         }
         let got = match tokio::time::timeout(timeout, call(&mut c, &case.request, tip)).await {
-            Ok(r) => r.map_err(|e| e.to_string())?,
+            Ok(r) => match r.map_err(|e| e.to_string())? {
+                Some(o) => o,
+                None => {
+                    results.push(skipped("no output it could spend; use the local network"));
+                    continue;
+                }
+            },
             Err(_) => Observed {
                 code: "DeadlineExceeded".into(),
                 message: "client timeout".into(),
