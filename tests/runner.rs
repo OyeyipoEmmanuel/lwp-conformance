@@ -35,7 +35,10 @@ fn refuse(data: &[u8], ignore_trailing: bool) -> (i32, &'static str) {
     if data.len() < 20 {
         (-22, "io error: failed to fill whole buffer")
     } else if word(0) == 0x8000_0004 {
-        (-25, "version 4 not supported by the network upgrade Nu8")
+        (
+            -25,
+            "transaction version 4 not supported by the network upgrade Nu8",
+        )
     } else if data.len() < LEN {
         (-22, "io error: failed to fill whole buffer")
     } else if data.len() > LEN && !ignore_trailing {
@@ -43,7 +46,10 @@ fn refuse(data: &[u8], ignore_trailing: bool) -> (i32, &'static str) {
     } else if word(8) != BRANCH {
         (-25, "transaction uses an incorrect consensus branch id")
     } else if word(16) != 0 && u64::from(word(16)) <= TIP {
-        (-25, "Height(5001) greater than its expiry Height(1)")
+        (
+            -25,
+            "transaction must not be mined at a block Height(5001) greater than its expiry Height(1)",
+        )
     } else {
         (-25, "could not find transparent input UTXO")
     }
