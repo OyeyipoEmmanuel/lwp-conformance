@@ -1,5 +1,5 @@
 {
-  "corpus_version": "0.4.0",
+  "corpus_version": "0.5.0",
   "protocol": { "repo": "zcash/lightwallet-protocol", "commit": "d55cc63862997b30783f5c668c4de3225c0119d9" },
   "reference": { "repo": "zcash/lightwalletd", "commit": "3ca56d4f91ba5d6f8394ccfc8161144f095ed29f", "file": "frontend/service.go, common/common.go" },
   "wallet_rules": [
@@ -22,6 +22,31 @@
       "reads": "blocks up to its target, from a request that can end above the tip",
       "needs_min_items": true,
       "if_not_met": "sync cannot reach the tip"
+    },
+    {
+      "id": "send-guard.outdated-app",
+      "client": "zcash-send-guard, explainSendError",
+      "source": "https://github.com/cryppit/zcash-send-guard/blob/592f51a6565d5d3badfe72efee726b3c8d3aa66e/src/upgrade.ts#L234-L276",
+      "reads": "refusal text only, any case; it matches Zebra's full wording",
+      "message_contains_any": [
+        "not supported by the network upgrade",
+        "incorrect consensus branch id",
+        "wrong consensus branch id"
+      ],
+      "ignore_case": true,
+      "if_not_met": "a send refused for its format or branch ID is not explained as an app that needs an update"
+    },
+    {
+      "id": "send-guard.expired",
+      "client": "zcash-send-guard, explainSendError",
+      "source": "https://github.com/cryppit/zcash-send-guard/blob/592f51a6565d5d3badfe72efee726b3c8d3aa66e/src/upgrade.ts#L260-L262",
+      "reads": "refusal text only, any case; it matches Zebra's full wording",
+      "message_contains_any": [
+        "greater than its expiry",
+        "reached transaction expiry height"
+      ],
+      "ignore_case": true,
+      "if_not_met": "an expired send is not explained as expired, so the user is not told to send it again"
     }
   ],
   "cases": [
@@ -78,13 +103,13 @@
       "expect": { "code": "Ok", "send_refused": true, "send_reason": ["failed to fill whole buffer", "bad tx header"], "send_code": -22 } },
     { "id": "send.old-version", "title": "Send a version 4 transaction, which NU7 and later reject",
       "request": { "method": "SendTransaction", "data": "0400008085202f8901abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac00000000000000000000000000000000000000" }, "writes": true,
-      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["not supported by the network upgrade"] } },
+      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["not supported by the network upgrade"] }, "wallet_rules": ["send-guard.outdated-app"] },
     { "id": "send.wrong-branch", "title": "Send a transaction built for an old network upgrade (NU5 branch ID)",
       "request": { "method": "SendTransaction", "data": "050000800a27a726b4d0d6c2000000000000000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac000000" }, "writes": true,
-      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["incorrect consensus branch id"] } },
+      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["incorrect consensus branch id"] }, "wallet_rules": ["send-guard.outdated-app"] },
     { "id": "send.expired", "title": "Send a transaction that expired at height 1",
       "request": { "method": "SendTransaction", "data": "050000800a27a7269230e142000000000100000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a914111111111111111111111111111111111111111188ac000000", "server_branch_id": true }, "writes": true,
-      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["greater than its expiry"] } },
+      "expect": { "code": "Ok", "send_refused": true, "send_reason": ["greater than its expiry"] }, "wallet_rules": ["send-guard.expired"] },
     { "id": "send.truncated", "title": "Send a transaction with the end cut off",
       "request": { "method": "SendTransaction", "data": "050000800a27a726b4d0d6c2000000000000000001abababababababababababababababababababababababababababababababab0000000000ffffffff0110270000000000001976a9141111111111" }, "writes": true,
       "expect": { "code": "Ok", "send_refused": true, "send_reason": ["failed to fill whole buffer"], "send_code": -22 } },

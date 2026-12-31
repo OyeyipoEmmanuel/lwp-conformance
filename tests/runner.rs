@@ -277,18 +277,18 @@ async fn wrong_code_is_a_difference() {
 
 #[tokio::test]
 async fn refusal_sent_as_grpc_status_is_a_difference() {
-    let mut want = [
-        "send.garbage",
-        "send.old-version",
-        "send.wrong-branch",
-        "send.expired",
-        "send.truncated",
-        "send.trailing-byte",
-    ]
-    .map(|id| (id, Verdict::Differs))
-    .to_vec();
-    // This server refuses the first send too, so there is nothing to repeat.
-    want.push(("send.twice", Verdict::Skipped));
+    // "bad transaction data" gives no reason, so a wallet rule that reads the
+    // refusal cannot tell the user what went wrong.
+    let want = vec![
+        ("send.garbage", Verdict::Differs),
+        ("send.old-version", Verdict::BreaksWallet),
+        ("send.wrong-branch", Verdict::BreaksWallet),
+        ("send.expired", Verdict::BreaksWallet),
+        ("send.truncated", Verdict::Differs),
+        ("send.trailing-byte", Verdict::Differs),
+        // This server refuses the first send too, so there is nothing to repeat.
+        ("send.twice", Verdict::Skipped),
+    ];
     assert_eq!(not_matching(&check(Fault::SendAsStatus, true).await), want);
 }
 
@@ -313,18 +313,18 @@ async fn dropping_a_trailing_byte_is_a_difference() {
 
 #[tokio::test]
 async fn refusal_for_another_reason_does_not_count_as_a_match() {
+    // Where a wallet rule reads the refusal, the missing reason also leaves
+    // the user without advice.
     assert_eq!(
         not_matching(&check(Fault::OtherReason, true).await),
-        [
-            "send.garbage",
-            "send.old-version",
-            "send.wrong-branch",
-            "send.expired",
-            "send.truncated",
-            "send.trailing-byte"
+        vec![
+            ("send.garbage", Verdict::Inconclusive),
+            ("send.old-version", Verdict::BreaksWallet),
+            ("send.wrong-branch", Verdict::BreaksWallet),
+            ("send.expired", Verdict::BreaksWallet),
+            ("send.truncated", Verdict::Inconclusive),
+            ("send.trailing-byte", Verdict::Inconclusive)
         ]
-        .map(|id| (id, Verdict::Inconclusive))
-        .to_vec()
     );
 }
 
